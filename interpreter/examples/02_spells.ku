@@ -1,0 +1,41 @@
+# 02_spells.ku -- Spell definitions and pipe chains
+# KULANG / RAZOR KU
+
+spell double(x) {
+    cut x * 2
+}
+
+spell inc(x) {
+    cut x + 1
+}
+
+spell square(x) {
+    cut x * x
+}
+
+spell greet(name) {
+    cut "hail, " + name + "!"
+}
+
+# Call spells directly
+core.observe(double(5))
+core.observe(inc(9))
+core.observe(square(7))
+core.observe(greet("operator"))
+
+# Pipe chains
+result = 3 |> double |> inc |> square
+core.observe("pipe chain 3 -> double -> inc -> square = " + str(result))
+
+# Pipe with args: add(a, b)
+spell add(a, b) {
+    cut a + b
+}
+
+r2 = 10 |> add(5) |> double
+core.observe("10 |> add(5) |> double = " + str(r2))
+
+# core.map via pipe
+nums = [1, 2, 3, 4, 5]
+doubled = nums |> core.map(double)
+core.observe(doubled)

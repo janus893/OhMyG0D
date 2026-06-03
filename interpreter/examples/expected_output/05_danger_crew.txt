@@ -1,0 +1,13 @@
+-- DANGER CREW ASSEMBLY --
+crew member ghost is on standby
+{"glyph": "baihu", "color": "silver"}
+crew member flint is on standby
+{"glyph": "tiger-eye", "color": "amber"}
+crew member sierra is on standby
+{"glyph": "circle", "color": "green"}
+crew member vox is on standby
+{"glyph": "cross", "color": "crimson"}
+-- INITIATING COMBO --
+ghost + flint + sierra + vox = COMBO
+{"glyph": "square", "color": "gold"}
+-- DANGER CREW: ONLINE --

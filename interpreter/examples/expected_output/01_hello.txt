@@ -1,0 +1,6 @@
+KULANG v1 -- razor sharp, ninja clean
+6 * 7 = 42
+pi ~ 3.1415929203539825
+RAZOR KU
+true
+true

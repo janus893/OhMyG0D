@@ -1,0 +1,87 @@
+name: KÛLANG CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Interpreter tests + .ku validation
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run interpreter tests (unittest)
+        working-directory: interpreter
+        run: python3 test_kulang.py
+
+      - name: Validate all .ku examples against expected_output
+        working-directory: interpreter
+        env:
+          KULANG_FREEZE_TIME: "2099-01-01T00:00:00Z"
+        run: |
+          set -e
+          fail=0
+          for f in examples/*.ku; do
+            name=$(basename "$f" .ku)
+            expected="examples/expected_output/${name}.txt"
+            if [ ! -f "$expected" ]; then
+              echo "::warning::no expected_output for $name, skipping"
+              continue
+            fi
+            actual=$(python3 kulang.py "$f")
+            if ! diff -u "$expected" <(echo "$actual") > /tmp/diff_$name.txt; then
+              echo "::error file=$f::output mismatch"
+              cat /tmp/diff_$name.txt
+              fail=1
+            else
+              echo "ok :: $name"
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo ""
+            echo "razor.cut(\"build\", \"example output drift — charter rule #4 violated\")"
+            exit 1
+          fi
+          echo ""
+          echo "ritual.seal(@ci, \"all grimoires explicable a posteriori\")"
+
+  charter-lint:
+    name: Charter lint (razor.cut needs reason)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lint .ku files for razor.cut without reason
+        run: |
+          set -e
+          fail=0
+          # razor.cut must have at least 2 args (target, reason). Naive single-arg detection.
+          while IFS= read -r -d '' f; do
+            # Match razor.cut(   single_token   ) — no comma inside parens at top level
+            if grep -nE 'razor\.cut\([^,)]*\)' "$f"; then
+              echo "::error file=$f::razor.cut without reason — charter rule #3"
+              fail=1
+            fi
+          done < <(find . -name '*.ku' -print0)
+          if [ "$fail" -ne 0 ]; then
+            exit 1
+          fi
+          echo "ritual.seal(@charter-lint, \"every cut has a reason\")"

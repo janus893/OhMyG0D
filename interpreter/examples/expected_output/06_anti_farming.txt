@@ -1,0 +1,18 @@
+-- ANTI-FARMING SPIKE DETECTOR --
+input gaps (min): 
+[45, 12, 3, 60, 8, 120, 2, 30, 7, 90]
+spike gaps detected:
+[12, 3, 8, 2, 7]
+-- FULL REPORT --
+{gap: 45, flagged: false, reason: ok}
+{gap: 12, flagged: true, reason: below threshold}
+{gap: 3, flagged: true, reason: below threshold}
+{gap: 60, flagged: false, reason: ok}
+{gap: 8, flagged: true, reason: below threshold}
+{gap: 120, flagged: false, reason: ok}
+{gap: 2, flagged: true, reason: below threshold}
+{gap: 30, flagged: false, reason: ok}
+{gap: 7, flagged: true, reason: below threshold}
+{gap: 90, flagged: false, reason: ok}
+total spikes: 5
+// WARNING: farming pattern detected

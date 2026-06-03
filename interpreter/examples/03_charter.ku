@@ -1,0 +1,51 @@
+# 03_charter.ku -- XP bareme as dict, score an operator, output rank
+# KULANG / RAZOR KU
+
+# XP table: action -> points
+xp_table = {
+    "pr_small": 10,
+    "pr_medium": 20,
+    "pr_large": 35,
+    "review_given": 8,
+    "bug_fix": 15,
+    "doc_update": 5,
+    "mentor_session": 25
+}
+
+core.observe("-- CHARTER XP BAREME --")
+core.observe(xp_table)
+
+# Spell: look up XP for an action (returns 0 if unknown)
+spell xp_for(table, action) {
+    cut 0
+}
+
+# Manual scoring spell for a known set
+spell score_operator(pr_count, review_count, bug_count) {
+    points = pr_count * 20 + review_count * 8 + bug_count * 15
+    cut points
+}
+
+# Score an example operator: 3 medium PRs, 5 reviews, 2 bug fixes
+$state = score_operator(3, 5, 2)
+core.observe("operator score: " + str($state))
+
+# Rank tier spell
+spell rank_tier(score) {
+    if score >= 150 then {
+        cut "SHADOW MASTER"
+    } else {
+        if score >= 80 then {
+            cut "BLADE RUNNER"
+        } else {
+            cut "INITIATE"
+        }
+    }
+}
+
+rank = rank_tier($state)
+core.observe("rank: " + rank)
+
+# Pipe demonstration
+final = score_operator(5, 8, 3) |> rank_tier
+core.observe("elite operator rank: " + final)

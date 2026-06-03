@@ -1,0 +1,5 @@
+-- CHARTER XP BAREME --
+{pr_small: 10, pr_medium: 20, pr_large: 35, review_given: 8, bug_fix: 15, doc_update: 5, mentor_session: 25}
+operator score: 130
+rank: BLADE RUNNER
+elite operator rank: SHADOW MASTER

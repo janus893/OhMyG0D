@@ -1,0 +1,33 @@
+# 05_danger_crew.ku -- 4-member crew combo + glyphs
+# KULANG / RAZOR KU
+
+core.observe("-- DANGER CREW ASSEMBLY --")
+
+# Declare members
+members = ["ghost", "flint", "sierra", "vox"]
+
+# Summon each member and draw their glyph
+summon m1 = crew.call("ghost")
+core.observe(m1)
+glyph.draw("baihu", "silver")
+
+summon m2 = crew.call("flint")
+core.observe(m2)
+glyph.draw("tiger-eye", "amber")
+
+summon m3 = crew.call("sierra")
+core.observe(m3)
+glyph.draw("circle", "green")
+
+summon m4 = crew.call("vox")
+core.observe(m4)
+glyph.draw("cross", "crimson")
+
+# COMBO
+core.observe("-- INITIATING COMBO --")
+combo_result = crew.combo(members)
+core.observe(combo_result)
+
+# Final glyph -- the squad seal
+glyph.draw("square", "gold")
+core.observe("-- DANGER CREW: ONLINE --")

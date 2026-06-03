@@ -1,0 +1,50 @@
+# 06_anti_farming.ku -- Spike detector: input list of PR gaps (minutes),
+# flags those below a threshold as potential farming
+# KULANG / RAZOR KU
+
+core.observe("-- ANTI-FARMING SPIKE DETECTOR --")
+
+# Threshold: PRs submitted less than MIN_GAP minutes apart are suspicious
+seal MIN_GAP = 15
+
+# Sample PR inter-arrival times (minutes between successive PRs)
+pr_gaps = [45, 12, 3, 60, 8, 120, 2, 30, 7, 90]
+core.observe("input gaps (min): ")
+core.observe(pr_gaps)
+
+# Spell: is this gap suspiciously small?
+spell is_spike(gap) {
+    cut gap < MIN_GAP
+}
+
+# Spell: flag a gap -- returns a dict with spike info
+spell flag_gap(gap) {
+    if gap < MIN_GAP then {
+        cut {"gap": gap, "flagged": true, "reason": "below threshold"}
+    } else {
+        cut {"gap": gap, "flagged": false, "reason": "ok"}
+    }
+}
+
+# Detect spikes (filter)
+spikes = core.discern(pr_gaps, is_spike)
+core.observe("spike gaps detected:")
+core.observe(spikes)
+
+# Full flag report
+report = core.map(pr_gaps, flag_gap)
+core.observe("-- FULL REPORT --")
+spell show_entry(entry) {
+    flag = entry
+    core.observe(entry)
+    cut entry
+}
+core.map(report, show_entry)
+
+# Summary count
+spike_count = len(spikes)
+core.observe("total spikes: " + str(spike_count))
+
+when spike_count > 0 {
+    core.observe("// WARNING: farming pattern detected")
+}

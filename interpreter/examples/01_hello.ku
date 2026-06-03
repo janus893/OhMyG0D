@@ -1,0 +1,19 @@
+# 01_hello.ku -- Basic observe + arithmetic
+# KULANG / RAZOR KU -- hello world
+
+core.observe("KULANG v1 -- razor sharp, ninja clean")
+
+# Arithmetic
+x = 6 * 7
+core.observe("6 * 7 = " + str(x))
+
+# Float
+pi_approx = 355 / 113
+core.observe("pi ~ " + str(pi_approx))
+
+# String concat
+core.observe("RAZOR" + " " + "KU")
+
+# Boolean logic
+core.observe(not false)
+core.observe(1 + 1 == 2)

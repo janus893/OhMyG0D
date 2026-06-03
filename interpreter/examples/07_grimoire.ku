@@ -1,0 +1,97 @@
+# 07_grimoire.ku -- BOSS EXAMPLE
+# Full pipeline: 3 spells, pipe chains, glyphs, ritual, razor.cut of a noisy commit
+# KULANG / RAZOR KU
+
+core.observe("==============================")
+core.observe("   GRIMOIRE OF RAZOR KU")
+core.observe("==============================")
+
+# ---- SPELL 1: classify a commit by message length ----
+spell classify_commit(msg) {
+    n = len(msg)
+    if n < 10 then {
+        cut "trivial"
+    } else {
+        if n < 40 then {
+            cut "standard"
+        } else {
+            cut "elaborate"
+        }
+    }
+}
+
+# ---- SPELL 2: arm a commit if it passes the vibe check ----
+spell vibe_check(commit) {
+    class = classify_commit(commit)
+    if class == "trivial" then {
+        cut razor.arm(commit)
+    } else {
+        cut {"commit": commit, "class": class, "armed": false}
+    }
+}
+
+# ---- SPELL 3: process a list of commits, return flagged ones ----
+spell process_grimoire(commits) {
+    spell is_armed(x) {
+        cut razor.test(x)
+    }
+    checked = core.map(commits, vibe_check)
+    flagged = core.discern(checked, is_armed)
+    cut flagged
+}
+
+# ---- Boot the ritual ----
+@boot = ritual.boot("grimoire-run-alpha")
+core.observe("ritual booted:")
+core.observe(@boot)
+core.observe("")
+
+# ---- Define commit log ----
+commits = [
+    "fix",
+    "update readme",
+    "refactor the entire authentication subsystem for improved throughput",
+    "x",
+    "hotfix: null pointer in token refresh",
+    "a",
+    "implement dual-channel glyph rendering pipeline v2"
+]
+
+core.observe("-- PROCESSING COMMIT LOG --")
+flagged = process_grimoire(commits)
+core.observe("armed (trivial) commits flagged:")
+core.observe(flagged)
+core.observe("")
+
+# ---- Draw glyph per flagged commit ----
+spell draw_for(item) {
+    glyph.draw("baihu", "red")
+    cut item
+}
+core.map(flagged, draw_for)
+
+# ---- Pipe chain demonstration ----
+core.observe("")
+core.observe("-- PIPE CHAIN --")
+
+# Pipe: classify a commit string through the spell chain
+seed_commit = "refactor the entire subsystem"
+chain_result = seed_commit |> classify_commit |> core.observe
+
+# ---- Seal the ritual ----
+sealed = ritual.seal(@boot, &GRIMOIRE_ALPHA)
+core.observe("")
+core.observe("-- RITUAL SEALED --")
+core.observe(sealed)
+
+# ---- razor.cut of the worst noisy commit ----
+core.observe("")
+core.observe("-- EXECUTING RAZOR.CUT ON NOISY COMMIT --")
+noisy = "a"
+verdict = razor.cut(noisy, "single-char commit: noise farming detected")
+core.observe(verdict)
+
+glyph.draw("tiger-eye", "obsidian")
+core.observe("==============================")
+core.observe("   GRIMOIRE COMPLETE")
+core.observe("==============================")
