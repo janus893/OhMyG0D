@@ -1,0 +1,54 @@
+name: KULANG Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build wheel + tarball, publish GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build
+        run: python3 -m pip install --upgrade build
+
+      - name: Build wheel + sdist
+        working-directory: package
+        run: python3 -m build
+
+      - name: Bundle full source archive
+        run: |
+          mkdir -p out
+          tar --exclude='./out' --exclude='./.git' --exclude='./package/dist' --exclude='./__pycache__' \
+              -czf out/kulang-${{ github.ref_name }}-source.tar.gz .
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: KULANG ${{ github.ref_name }}
+          body: |
+            // ritual.seal(@release, "${{ github.ref_name }}")
+
+            Interpreter, REPL, language spec, lore, and system prompt.
+
+            **Charter:** `razor.cut` requires reason. `ritual.seal` requires proof. Every action explicable a posteriori.
+
+            See README for usage. CI is green on `main`.
+
+            Noise is external. Action is kernel.
+          files: |
+            package/dist/*.whl
+            package/dist/*.tar.gz
+            out/kulang-${{ github.ref_name }}-source.tar.gz

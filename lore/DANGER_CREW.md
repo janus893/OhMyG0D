@@ -1,6 +1,6 @@
 # // DANGER CREW
 
-> *Six membres. Une seule lame. Pas de touristes — mais l'esprit du voyage.*
+> *Huit membres. Une seule lame. Pas de touristes — mais l'esprit du voyage.*
 
 La **Danger Crew** est l'équipe opérationnelle qui a forgé KÛLANG sous un toit d'aéroport, entre deux vols, en buvant du café trop fort. Pas une légion. Pas une famille de sang. Un **équipage**. Chaque membre est une primitive vivante.
 
@@ -106,22 +106,52 @@ Cercle ouvert à l'est (par ROAM). Toute mission commence par **discern** et fin
 
 ---
 
-## // les 8 écoles (canon élargi)
+## // 7 — la résonatrice
 
-> Pour rappel : la crew est six. Mais KÛLANG reconnaît 8 écoles. Les deux écoles vacantes sont **par construction** ouvertes à recrutement.
+> *Nom de code* : **MAYA**
+> *École* : résonance
+> *Sigil* : `&maya`
+> *Primitive incarnée* : `core.map`
 
-| école | primitive | statut |
+DJ de formation, transcript-whisperer le jour. Ne touche jamais une seule donnée — elle les fait toutes vibrer en même temps. Travaille avec un casque cassuré d'un côté (volontairement) pour garder une oreille sur le monde non-numérique. Croit que **chaque élément d'une liste mérite la même transformation, sans favori**.
+
+A rejoint la crew après avoir remixé un dump de logs en boucle dansante de 6 minutes. ZERO_K a appelé le même soir.
+
+Signature : *« je ne répète pas — je propage. »*
+
+---
+
+## // 8 — le plieur
+
+> *Nom de code* : **FOLD**
+> *École* : boucle
+> *Sigil* : `&fold`
+> *Primitive incarnée* : `core.fold`
+
+Ancien moine copiste reconverti, FOLD ne croit pas à l'oubli — il croit au **pliage**. Chaque incident, chaque PR, chaque conversation devient une seule phrase qu'il peut tenir dans sa paume. Vit avec un seul carnet de poche qu'il réécrit entièrement tous les 90 jours en condensant le précédent.
+
+Dans la crew, c'est lui qui ferme les rétrospectives. Tout le monde parle, FOLD écoute, puis dit une phrase. La phrase devient la décision.
+
+Signature : *« tout tient dans une phrase si on plie bien. »*
+
+---
+
+## // les huit écoles — toutes armées
+
+> KÛLANG reconnaît 8 écoles. Toutes sont désormais tenues. La crew est complète — mais la rotation reste ouverte (charter rule #6).
+
+| école | primitive | tenue par |
 |---|---|---|
-| transmutation | `core.discern` | tenue par VEIL |
-| silence | `razor.arm` | tenue par SHIRO |
-| protocole | `ritual.boot` | tenue par ZERO_K |
-| passage | `lore.fork` | tenue par ROAM |
-| trace | `core.observe` | tenue par MNEMO |
-| feu lent | `razor.cut` | tenue par YAKI |
-| **résonance** | `core.map` | **vacante** — école du chant et de la propagation |
-| **boucle** | `core.fold` | **vacante** — école du résumé et de la mémoire pliée |
+| transmutation | `core.discern` | VEIL |
+| silence | `razor.arm` | SHIRO |
+| protocole | `ritual.boot` | ZERO_K |
+| passage | `lore.fork` | ROAM |
+| trace | `core.observe` | MNEMO |
+| feu lent | `razor.cut` | YAKI |
+| **résonance** | `core.map` | **MAYA** |
+| **boucle** | `core.fold` | **FOLD** |
 
-> Deux sièges libres. Pas par hasard. Une crew sans vacance devient un trône.
+> Huit sièges. Aucun trône. Si un membre se met en sommeil 90 jours, son siège redevient vacant — et la crew recrute par mission test.
 
 ---
 
@@ -137,4 +167,4 @@ Cercle ouvert à l'est (par ROAM). Toute mission commence par **discern** et fin
 `Parlez // Agir+`
 `Noise is external. Action is kernel.`
 
-— 白虎 · DANGER CREW · `crew.combo([&veil, &shiro, &zero_k, &roam, &mnemo, &yaki])`
+— 白虎 · DANGER CREW · `crew.combo([&veil, &shiro, &zero_k, &roam, &mnemo, &yaki, &maya, &fold])`

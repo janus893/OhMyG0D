@@ -1,0 +1,87 @@
+name: 'KULANG charter lint'
+description: 'Lint .ku files against the RAZOR KU charter (razor.cut needs reason, ritual.seal needs proof, etc.) and optionally run them.'
+author: 'Arnaud Velten'
+branding:
+  icon: 'shield'
+  color: 'gray-dark'
+
+inputs:
+  path:
+    description: 'Root path to search for .ku files (relative to GITHUB_WORKSPACE).'
+    required: false
+    default: '.'
+  run:
+    description: 'If "true", also run every .ku file via the kulang interpreter.'
+    required: false
+    default: 'false'
+  python-version:
+    description: 'Python version to use.'
+    required: false
+    default: '3.12'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install kulang from PyPI
+      shell: bash
+      run: |
+        python3 -m pip install --quiet kulang || {
+          echo "::warning::kulang not on PyPI yet -- installing from this action's bundled interpreter"
+          cp "${{ github.action_path }}/kulang_bundled.py" /tmp/kulang_bundled.py
+        }
+
+    - name: Charter lint
+      shell: bash
+      env:
+        TARGET_PATH: ${{ inputs.path }}
+      run: |
+        set -e
+        fail=0
+        count=0
+        while IFS= read -r -d '' f; do
+          count=$((count+1))
+          if grep -nE 'razor\.cut\([^,)]*\)' "$f"; then
+            echo "::error file=$f::razor.cut without reason -- charter rule #3"
+            fail=1
+          fi
+          # ritual.seal must have a 2nd argument (proof). Same naive check.
+          if grep -nE 'ritual\.seal\([^,)]*\)' "$f"; then
+            echo "::error file=$f::ritual.seal without proof -- charter rule #6"
+            fail=1
+          fi
+        done < <(find "$TARGET_PATH" -name '*.ku' -print0)
+        echo "ritual.boot(\"charter-lint\") :: scanned $count .ku file(s)"
+        if [ "$fail" -ne 0 ]; then
+          echo "razor.cut(\"build\", \"charter violation detected\")"
+          exit 1
+        fi
+        echo "ritual.seal(@charter-lint, \"every cut has a reason, every seal has a proof\")"
+
+    - name: Run .ku files
+      if: inputs.run == 'true'
+      shell: bash
+      env:
+        TARGET_PATH: ${{ inputs.path }}
+        KULANG_FREEZE_TIME: '2099-01-01T00:00:00Z'
+      run: |
+        set -e
+        fail=0
+        runner="kulang"
+        if ! command -v kulang >/dev/null 2>&1; then
+          runner="python3 /tmp/kulang_bundled.py"
+        fi
+        while IFS= read -r -d '' f; do
+          echo "// running $f"
+          if ! $runner "$f"; then
+            echo "::error file=$f::interpreter error"
+            fail=1
+          fi
+        done < <(find "$TARGET_PATH" -name '*.ku' -print0)
+        if [ "$fail" -ne 0 ]; then
+          exit 1
+        fi

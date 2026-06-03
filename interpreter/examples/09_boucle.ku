@@ -1,0 +1,35 @@
+# // 09 -- ecole boucle -- FOLD -- core.fold
+# "tout tient dans une phrase si on plie bien."
+
+@r = ritual.boot("boucle:fold")
+core.observe("// FOLD -- ecole de boucle")
+
+# une retrospective: 5 voix, 5 phrases brutes
+$voix = [
+  "perf-team: latence p99 a 240ms",
+  "design: nouveau sigil approuve",
+  "ops: 0 incident cette semaine",
+  "veille: 1 commit pertinent KULANG",
+  "lead: charter rule #3 tient bon"
+]
+
+# spell de pliage: on accumule en gardant l'essentiel
+spell pli(memo, voix) {
+  cut memo + " | " + voix
+}
+
+# core.fold replie toutes les voix en une seule memoire
+$resume = core.fold($voix, "retro-2026-06-03", pli)
+core.observe("// resume plie:")
+core.observe($resume)
+
+# version numerique: compter les caracteres totaux (densite d'info)
+spell densite(acc, v) {
+  cut acc + len(v)
+}
+$total_chars = core.fold($voix, 0, densite)
+core.observe("// densite totale (caracteres):")
+core.observe($total_chars)
+
+glyph.draw("square", "cyan")
+ritual.seal(@r, "5 voix pliees en une phrase + 1 metrique, decision actionnable")

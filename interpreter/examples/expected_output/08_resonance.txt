@@ -1,0 +1,9 @@
+// MAYA -- ecole de resonance
+// signaux resonnes:
+[{signal: fix, amplitude: 9}, {signal: feat, amplitude: 12}, {signal: docs, amplitude: 12}, {signal: chore, amplitude: 15}, {signal: feat, amplitude: 12}, {signal: fix, amplitude: 9}]
+{"glyph": "circle", "color": "cyan"}
+{"glyph": "circle", "color": "cyan"}
+{"glyph": "circle", "color": "cyan"}
+{"glyph": "circle", "color": "cyan"}
+{"glyph": "circle", "color": "cyan"}
+{"glyph": "circle", "color": "cyan"}

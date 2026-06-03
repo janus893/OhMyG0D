@@ -1,0 +1,6 @@
+// FOLD -- ecole de boucle
+// resume plie:
+retro-2026-06-03 | perf-team: latence p99 a 240ms | design: nouveau sigil approuve | ops: 0 incident cette semaine | veille: 1 commit pertinent KULANG | lead: charter rule #3 tient bon
+// densite totale (caracteres):
+153
+{"glyph": "square", "color": "cyan"}

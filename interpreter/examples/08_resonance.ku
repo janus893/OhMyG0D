@@ -1,0 +1,27 @@
+# // 08 -- ecole resonance -- MAYA -- core.map
+# "je ne repete pas, je propage."
+
+@r = ritual.boot("resonance:maya")
+core.observe("// MAYA -- ecole de resonance")
+
+# une liste de signaux bruts
+$signaux = ["fix", "feat", "docs", "chore", "feat", "fix"]
+
+# spell d'amplification: chaque signal devient une entree tracee
+spell amplifie(s) {
+  cut { "signal": s, "amplitude": len(s) * 3 }
+}
+
+# core.map propage la transformation sans favori
+$resonance = core.map($signaux, amplifie)
+core.observe("// signaux resonnes:")
+core.observe($resonance)
+
+# glyphe par signal -- un par item, pas un global
+spell glyphe_pour(item) {
+  glyph.draw("circle", "cyan")
+  cut item
+}
+$drawn = core.map($resonance, glyphe_pour)
+
+ritual.seal(@r, "6 signaux propages sans perte, amplitude proportionnelle")

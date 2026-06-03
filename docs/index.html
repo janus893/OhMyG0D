@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>KÛLANG // REPL · le grimoire vivant</title>
+<meta name="description" content="REPL en ligne pour KÛLANG — le langage magique de RAZOR KÛ. Écris des sorts, pipe des primitives, dessine des glyphes." />
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&f[]=jetbrains-mono@400,500,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c0e; --bg-1:#101214; --bg-2:#14171a;
+  --line:#1f2429; --line-2:#2b3238;
+  --ink:#e7ecef; --ink-mute:#9aa5ad; --ink-faint:#5c6770;
+  --cyan:#5fb3c5; --cyan-dim:#2b6a72;
+  --warn:#c98a3a; --err:#c95a6a; --ok:#6fb874;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Satoshi",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --r:2px; --pad:clamp(20px,4vw,56px); --maxw:1480px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--cyan);text-decoration:none}
+button{font-family:inherit}
+.mono{font-family:var(--mono);letter-spacing:.02em}
+.uc{text-transform:uppercase;letter-spacing:.18em}
+
+.frame-edge{position:fixed;inset:14px;border:1px solid var(--line);pointer-events:none;z-index:1;border-radius:var(--r)}
+.frame-edge::before,.frame-edge::after{content:"";position:absolute;width:14px;height:14px;border:1px solid var(--cyan)}
+.frame-edge::before{top:-1px;left:-1px;border-right:none;border-bottom:none}
+.frame-edge::after{bottom:-1px;right:-1px;border-left:none;border-top:none}
+
+.top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:16px var(--pad);border-bottom:1px solid var(--line);font-size:12px;flex-wrap:wrap;gap:12px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand .sigil{width:34px;height:34px;flex:0 0 34px}
+.brand .name{font-weight:700;letter-spacing:.22em}
+.brand .sub{color:var(--ink-faint);font-family:var(--mono);font-size:11px;margin-left:6px}
+.top nav{display:flex;gap:14px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-mute);flex-wrap:wrap}
+.top nav a{color:var(--ink-mute)} .top nav a:hover{color:var(--ink)}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad) 40px}
+
+.hero{padding:26px 0 14px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.kicker .bar{display:inline-block;width:28px;height:1px;background:var(--cyan)}
+h1.title{font-size:clamp(28px,4vw,52px);line-height:1.0;letter-spacing:-.01em;font-weight:900;margin:0 0 12px;text-transform:uppercase}
+h1.title .alt{color:var(--ink-mute);font-weight:500}
+.lede{font-size:clamp(14px,1.2vw,16px);line-height:1.55;color:var(--ink-mute);max-width:78ch;margin:0 0 8px}
+
+.bar-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;padding:10px 14px;border:1px solid var(--line-2);background:transparent;color:var(--ink);cursor:pointer;border-radius:var(--r);transition:.15s}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{background:var(--ink);color:#000;border-color:var(--ink)}
+.btn.primary:hover{background:var(--cyan);border-color:var(--cyan);color:#000}
+.btn.tiny{padding:7px 10px;font-size:10.5px;letter-spacing:.14em}
+
+select.btn{padding:9px 12px;cursor:pointer}
+
+.lab{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch}
+@media (max-width:1080px){.lab{grid-template-columns:1fr}}
+
+.panel{background:var(--bg-1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.panel-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint)}
+.panel-head .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line-2);border-radius:99px;color:var(--ink-mute);font-size:10px}
+.panel-body{padding:0;flex:1;display:flex;flex-direction:column;min-height:340px}
+
+.editor-wrap{position:relative;flex:1;min-height:340px}
+textarea.editor{
+  width:100%;height:100%;min-height:340px;
+  background:#0c0f12;color:var(--ink);
+  font-family:var(--mono);font-size:13px;line-height:1.55;
+  border:0;outline:none;padding:14px 16px;resize:none;
+  tab-size:2;
+}
+textarea.editor:focus{outline:1px solid var(--cyan);outline-offset:-1px}
+
+.out-panel{display:flex;flex-direction:column}
+.out{
+  flex:1;min-height:180px;
+  background:#0c0f12;color:var(--ink);
+  font-family:var(--mono);font-size:12.5px;line-height:1.55;
+  padding:14px 16px;overflow:auto;white-space:pre-wrap;word-break:break-word;
+}
+.out .ok{color:var(--ok)}
+.out .err{color:var(--err)}
+.out .warn{color:var(--warn)}
+.out .dim{color:var(--ink-faint)}
+.out .cy{color:var(--cyan)}
+
+.glyphs{
+  border-top:1px solid var(--line);padding:14px 16px;background:#0d1013;
+  min-height:120px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+}
+.glyph-card{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:6px 8px;border:1px solid var(--line);border-radius:var(--r);min-width:64px;
+}
+.glyph-card svg{width:36px;height:36px}
+.glyph-card .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase}
+
+.lore{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.lore .card{border:1px solid var(--line);background:#0e1114;border-radius:var(--r);padding:12px 14px;min-width:0}
+.lore .card .h{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:4px}
+.lore .card .b{font-family:var(--mono);font-size:11.5px;color:var(--ink-mute);line-height:1.5}
+.lore .card .name{color:var(--ink);font-weight:700}
+
+footer{padding:22px var(--pad) 40px;border-top:1px solid var(--line);color:var(--ink-faint);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:24px}
+
+.kbd{font-family:var(--mono);font-size:10px;color:var(--ink-mute);border:1px solid var(--line-2);border-radius:2px;padding:1px 5px}
+</style>
+</head>
+<body>
+<div class="frame-edge" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">
+    <svg class="sigil" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="2" y="2" width="60" height="60" fill="none" stroke="#5fb3c5" stroke-width="1"/>
+      <path d="M14 50 L32 14 L50 50 M22 38 L42 38" fill="none" stroke="#e7ecef" stroke-width="2" stroke-linecap="square"/>
+      <circle cx="32" cy="32" r="2" fill="#5fb3c5"/>
+    </svg>
+    <div>
+      <div class="name mono uc">KÛLANG</div>
+      <div class="sub">// repl · grimoire vivant</div>
+    </div>
+  </div>
+  <nav>
+    <a href="#repl">// repl</a>
+    <a href="#crew">// danger crew</a>
+    <a href="#spec">// spec</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="kicker"><span class="bar"></span> langage magique · explicable a posteriori</div>
+    <h1 class="title">tu ne tapes pas du code<br/><span class="alt">tu lances un sort</span></h1>
+    <p class="lede">
+      KÛLANG est le langage opérationnel forgé par la <b>Danger Crew</b> sous un toit
+      d'aéroport, entre deux vols. Six primitives canon (<code>core.observe</code>,
+      <code>core.discern</code>, <code>razor.arm</code>, <code>razor.cut</code>,
+      <code>ritual.boot</code>, <code>lore.fork</code>), des sigils, des pipes,
+      des glyphes — tout doit rester explicable a posteriori.
+    </p>
+    <p class="lede" style="color:var(--ink-faint)">
+      <span class="kbd">Ctrl ⏎</span> exécute · <span class="kbd">Ctrl K</span> clear · choisis un grimoire ↓
+    </p>
+  </section>
+
+  <div class="bar-actions" id="repl">
+    <button class="btn primary" id="btn-run">// run · ctrl⏎</button>
+    <button class="btn" id="btn-clear">// clear</button>
+    <select class="btn mono" id="grimoire-pick">
+      <option value="hello">// 01 · hello</option>
+      <option value="spells">// 02 · spells + pipe</option>
+      <option value="charter">// 03 · score charter</option>
+      <option value="ritual">// 04 · ritual flow</option>
+      <option value="crew">// 05 · danger crew combo</option>
+      <option value="antifarming">// 06 · spike detector</option>
+      <option value="grimoire">// 07 · grimoire · boss</option>
+    </select>
+    <button class="btn" id="btn-share">// copy</button>
+  </div>
+
+  <div class="lab">
+    <section class="panel">
+      <div class="panel-head"><span>// éditeur</span><span class="pill mono" id="char-count">0 char</span></div>
+      <div class="panel-body">
+        <div class="editor-wrap">
+          <textarea class="editor mono" id="editor" spellcheck="false" autocomplete="off"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel out-panel">
+      <div class="panel-head"><span>// sortie</span><span class="pill mono" id="status">idle</span></div>
+      <div class="out" id="out"></div>
+      <div class="panel-head" style="border-top:1px solid var(--line);border-bottom:0">
+        <span>// glyphes émis</span><span class="pill mono" id="glyph-count">0</span>
+      </div>
+      <div class="glyphs" id="glyphs"></div>
+    </section>
+  </div>
+
+  <section id="crew" class="lore">
+    <div class="card"><div class="h">veil</div><div class="b"><span class="name">alchimiste</span> · core.discern · *je n'invente rien — je trie.*</div></div>
+    <div class="card"><div class="h">shiro</div><div class="b"><span class="name">ninja</span> · razor.arm · *l'arme est dans le geste avant le geste.*</div></div>
+    <div class="card"><div class="h">zero_k</div><div class="b"><span class="name">hacker</span> · ritual.boot · *boote proprement, sort proprement.*</div></div>
+    <div class="card"><div class="h">roam</div><div class="b"><span class="name">touriste</span> · lore.fork · *j'ai vu ça à Lisbonne, c'était mieux.*</div></div>
+    <div class="card"><div class="h">mnemo</div><div class="b"><span class="name">archiviste</span> · core.observe · *je ne juge pas — je documente.*</div></div>
+    <div class="card"><div class="h">yaki</div><div class="b"><span class="name">cuisinière</span> · razor.cut · *la coupe propre vient après le sel.*</div></div>
+  </section>
+
+  <section id="spec" class="panel" style="margin-top:24px">
+    <div class="panel-head"><span>// spec rapide</span><span class="pill">v0.1</span></div>
+    <div class="panel-body" style="padding:14px 16px">
+<pre class="mono" style="margin:0;font-size:11.5px;line-height:1.6;color:var(--ink-mute);white-space:pre-wrap">
+# // KÛLANG en 12 lignes
+
+summon greeting = "noise is external"   # alias de =
+seal MAX = 100                          # final (mutation interdite)
+
+spell salute(name) {                    # sort
+  core.observe("// salut " + name)
+  cut name                              # razor.cut early return
+}
+
+"shiro" |> salute                       # pipe : f(x)
+core.map(["veil","yaki","roam"], salute)
+
+razor.cut("noise", "spike")             # data : {cut: true, target, reason}
+ritual.boot("session") |> core.observe
+glyph.draw("baihu", "cyan")             # ↓ rendu dans canvas glyphes
+</pre>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <span>// kulang v0.1 · charter v2</span>
+  <span>// 白虎 · razor.cut() shard</span>
+  <span>parlez // agir+</span>
+</footer>
+
+<script>
+/* =============================================================
+   KÛLANG — JS port (subset of canonical Python interpreter)
+   ============================================================= */
+
+// ---------- Tokenizer ----------
+const KEYWORDS = new Set(["spell","cut","seal","summon","ritual","if","then","else","when","not","true","false","nil","invoke"]);
+function tokenize(src){
+  const toks = []; let i=0, line=1, col=1;
+  const push = (type, value) => toks.push({type, value, line, col});
+  while (i < src.length){
+    const c = src[i];
+    if (c === '\n'){ line++; col=1; i++; continue; }
+    if (c === ' ' || c === '\t' || c === '\r'){ i++; col++; continue; }
+    if (c === '#'){ while (i<src.length && src[i] !== '\n') i++; continue; }
+    if (c === '"' || c === "'"){
+      const q = c; let s=""; i++; col++;
+      while (i<src.length && src[i] !== q){
+        if (src[i] === '\\' && i+1 < src.length){
+          const n = src[i+1];
+          const esc = { n:"\n", t:"\t", r:"\r", "\\":"\\", "'":"'", '"':'"' };
+          s += esc[n] || n; i+=2; col+=2;
+        } else { s += src[i]; i++; col++; }
+      }
+      if (src[i] !== q) throw new Error(`unterminated string @${line}:${col}`);
+      i++; col++; push("STR", s); continue;
+    }
+    if (/[0-9]/.test(c)){
+      let j=i; while (j<src.length && /[0-9.]/.test(src[j])) j++;
+      const num = src.slice(i,j); push("NUM", num.includes(".")?parseFloat(num):parseInt(num,10));
+      col += (j-i); i=j; continue;
+    }
+    // pipe
+    if (c === '|' && src[i+1] === '>'){ push("PIPE", "|>"); i+=2; col+=2; continue; }
+    // compare two-char
+    const two = src.slice(i,i+2);
+    if (["<=",">=","==","!="].includes(two)){ push("CMP", two); i+=2; col+=2; continue; }
+    if ("+-*/%".includes(c)){ push("OP", c); i++; col++; continue; }
+    if ("<>".includes(c)){ push("CMP", c); i++; col++; continue; }
+    if ("(){}[],".includes(c)){ push("PUNCT", c); i++; col++; continue; }
+    if (c === ':'){ push("PUNCT", c); i++; col++; continue; }
+    if (c === '='){ push("EQ", "="); i++; col++; continue; }
+    // sigil-prefixed or identifier
+    if (/[@$~&_a-zA-Z]/.test(c)){
+      let j=i; while (j<src.length && /[@$~&_a-zA-Z0-9.]/.test(src[j])) j++;
+      const id = src.slice(i,j);
+      if (id.startsWith("&")) push("SYM", id.slice(1));
+      else if (KEYWORDS.has(id)) push("KW", id);
+      else if (id === "true") push("BOOL", true);
+      else if (id === "false") push("BOOL", false);
+      else if (id === "nil") push("NIL", null);
+      else push("IDENT", id);
+      col += (j-i); i=j; continue;
+    }
+    throw new Error(`unexpected char '${c}' @${line}:${col}`);
+  }
+  push("EOF", null);
+  return toks;
+}
+
+// ---------- Parser ----------
+function parse(tokens){
+  let p = 0;
+  const peek = (k=0) => tokens[p+k];
+  const eat = (type, value) => {
+    const t = peek();
+    if (t.type !== type || (value !== undefined && t.value !== value))
+      throw new Error(`parse: expected ${type}${value!==undefined?"="+value:""}, got ${t.type}=${JSON.stringify(t.value)} @${t.line}:${t.col}`);
+    p++; return t;
+  };
+  const match = (type, value) => {
+    const t = peek();
+    if (t.type === type && (value === undefined || t.value === value)){ p++; return t; }
+    return null;
+  };
+
+  function program(){
+    const stmts = [];
+    while (peek().type !== "EOF") stmts.push(statement());
+    return { type:"Program", body: stmts };
+  }
+  function statement(){
+    // spell name(params) { body }
+    if (peek().type === "KW" && peek().value === "spell") return spellDecl();
+    if (peek().type === "KW" && peek().value === "seal") return sealDecl();
+    if (peek().type === "KW" && peek().value === "summon") { eat("KW","summon"); return assignment(); }
+    if (peek().type === "KW" && peek().value === "cut") return cutStmt();
+    // assignment: IDENT = expr
+    if (peek().type === "IDENT" && peek(1).type === "EQ") return assignment();
+    return { type:"ExprStmt", expr: expression() };
+  }
+  function sealDecl(){
+    eat("KW","seal");
+    const name = eat("IDENT").value;
+    eat("EQ");
+    const value = expression();
+    return { type:"Seal", name, value };
+  }
+  function assignment(){
+    const name = eat("IDENT").value;
+    eat("EQ");
+    const value = expression();
+    return { type:"Assign", name, value };
+  }
+  function spellDecl(){
+    eat("KW","spell");
+    let name = null;
+    if (peek().type === "IDENT"){ name = eat("IDENT").value; }
+    eat("PUNCT","(");
+    const params = [];
+    if (peek().type !== "PUNCT" || peek().value !== ")"){
+      params.push(eat("IDENT").value);
+      while (match("PUNCT",",")) params.push(eat("IDENT").value);
+    }
+    eat("PUNCT",")");
+    // optional cooldown decorator @cd(seconds)
+    let cd = null;
+    if (peek().type === "IDENT" && peek().value === "@cd"){
+      eat("IDENT");
+      eat("PUNCT","(");
+      cd = expression();
+      eat("PUNCT",")");
+    }
+    eat("PUNCT","{");
+    const body = [];
+    while (!(peek().type === "PUNCT" && peek().value === "}")){
+      body.push(statement());
+    }
+    eat("PUNCT","}");
+    return { type:"Spell", name, params, body, cooldown: cd };
+  }
+  function cutStmt(){
+    eat("KW","cut");
+    const value = expression();
+    return { type:"Cut", value };
+  }
+  function expression(){ return pipe(); }
+  function pipe(){
+    let left = compare();
+    while (peek().type === "PIPE"){
+      eat("PIPE");
+      const right = compare();
+      // x |> f       => call(f, [x])
+      // x |> f(a,b)  => call(f, [x, a, b])
+      if (right.type === "Call"){
+        left = { type:"Call", callee: right.callee, args: [left, ...right.args] };
+      } else {
+        left = { type:"Call", callee: right, args: [left] };
+      }
+    }
+    return left;
+  }
+  function compare(){
+    let left = add();
+    while (peek().type === "CMP"){
+      const op = eat("CMP").value;
+      const right = add();
+      left = { type:"Bin", op, left, right };
+    }
+    return left;
+  }
+  function add(){
+    let left = mul();
+    while (peek().type === "OP" && (peek().value === "+" || peek().value === "-")){
+      const op = eat("OP").value;
+      const right = mul();
+      left = { type:"Bin", op, left, right };
+    }
+    return left;
+  }
+  function mul(){
+    let left = unary();
+    while (peek().type === "OP" && (peek().value === "*" || peek().value === "/" || peek().value === "%")){
+      const op = eat("OP").value;
+      const right = unary();
+      left = { type:"Bin", op, left, right };
+    }
+    return left;
+  }
+  function unary(){
+    if (peek().type === "OP" && peek().value === "-"){ eat("OP"); return { type:"Unary", op:"-", expr: unary() }; }
+    if (peek().type === "KW" && peek().value === "not"){ eat("KW"); return { type:"Unary", op:"not", expr: unary() }; }
+    return call();
+  }
+  function call(){
+    let node = primary();
+    while (peek().type === "PUNCT" && peek().value === "("){
+      eat("PUNCT","(");
+      const args = [];
+      if (!(peek().type === "PUNCT" && peek().value === ")")){
+        args.push(expression());
+        while (match("PUNCT",",")) args.push(expression());
+      }
+      eat("PUNCT",")");
+      node = { type:"Call", callee: node, args };
+    }
+    // index access node[expr]
+    while (peek().type === "PUNCT" && peek().value === "["){
+      eat("PUNCT","[");
+      const key = expression();
+      eat("PUNCT","]");
+      node = { type:"Index", target: node, key };
+    }
+    return node;
+  }
+  function primary(){
+    const t = peek();
+    if (t.type === "NUM"){ p++; return { type:"Num", value: t.value }; }
+    if (t.type === "STR"){ p++; return { type:"Str", value: t.value }; }
+    if (t.type === "BOOL"){ p++; return { type:"Bool", value: t.value }; }
+    if (t.type === "NIL"){ p++; return { type:"Nil" }; }
+    if (t.type === "SYM"){ p++; return { type:"Sym", value: t.value }; }
+    if (t.type === "IDENT"){ p++; return { type:"Ident", name: t.value }; }
+    if (t.type === "PUNCT" && t.value === "("){ eat("PUNCT","("); const e = expression(); eat("PUNCT",")"); return e; }
+    if (t.type === "PUNCT" && t.value === "["){
+      eat("PUNCT","[");
+      const items = [];
+      if (!(peek().type === "PUNCT" && peek().value === "]")){
+        items.push(expression());
+        while (match("PUNCT",",")) items.push(expression());
+      }
+      eat("PUNCT","]");
+      return { type:"List", items };
+    }
+    if (t.type === "PUNCT" && t.value === "{"){
+      eat("PUNCT","{");
+      const pairs = [];
+      if (!(peek().type === "PUNCT" && peek().value === "}")){
+        pairs.push(pair());
+        while (match("PUNCT",",")) pairs.push(pair());
+      }
+      eat("PUNCT","}");
+      return { type:"Dict", pairs };
+    }
+    if (t.type === "KW" && t.value === "if"){
+      eat("KW","if");
+      const cond = expression();
+      eat("KW","then");
+      eat("PUNCT","{");
+      const thenBody = [];
+      while (!(peek().type === "PUNCT" && peek().value === "}")) thenBody.push(statement());
+      eat("PUNCT","}");
+      let elseBody = null;
+      if (peek().type === "KW" && peek().value === "else"){
+        eat("KW","else");
+        eat("PUNCT","{");
+        elseBody = [];
+        while (!(peek().type === "PUNCT" && peek().value === "}")) elseBody.push(statement());
+        eat("PUNCT","}");
+      }
+      return { type:"If", cond, thenBody, elseBody };
+    }
+    if (t.type === "KW" && t.value === "spell"){
+      // anonymous spell
+      return spellDecl();
+    }
+    throw new Error(`parse: unexpected ${t.type}=${JSON.stringify(t.value)} @${t.line}:${t.col}`);
+  }
+  function pair(){
+    const k = eat("STR").value;
+    eat("PUNCT",":");
+    const v = expression();
+    return [k,v];
+  }
+  return program();
+}
+
+// ---------- Evaluator ----------
+class Env {
+  constructor(parent=null){ this.vars = new Map(); this.sealed = new Set(); this.parent = parent; }
+  get(name){
+    if (this.vars.has(name)) return this.vars.get(name);
+    if (this.parent) return this.parent.get(name);
+    throw new Error(`undefined: ${name}`);
+  }
+  set(name, value, opts={}){
+    // sealed bindings cannot be reassigned
+    let e = this;
+    while (e){
+      if (e.sealed.has(name)) throw new Error(`seal violated: ${name} is final`);
+      e = e.parent;
+    }
+    if (opts.seal) this.sealed.add(name);
+    this.vars.set(name, value);
+  }
+  has(name){ return this.vars.has(name) || (this.parent && this.parent.has(name)); }
+}
+
+class CutSignal { constructor(value){ this.value = value; } }
+
+class Interp {
+  constructor(){
+    this.out = "";
+    this.glyphs = [];
+    this.cooldowns = {};   // name -> nextAllowedMs
+    this.now = () => new Date();
+    this.env = this.makeGlobal();
+  }
+  print(s, cls=""){ this.out += (cls ? `[[${cls}]]` : "") + s + "\n"; }
+  printRaw(s){ this.out += s + "\n"; }
+
+  makeGlobal(){
+    const g = new Env();
+    const I = this;
+    // core.*
+    g.set("core.observe", (x) => { I.printRaw(I.repr(x)); return x; }, {});
+    g.set("core.discern", (list, pred) => list.filter(item => I.callFn(pred, [item])), {});
+    g.set("core.map",     (list, fn)   => list.map(item => I.callFn(fn, [item])), {});
+    g.set("core.fold",    (list, init, fn) => list.reduce((acc, item) => I.callFn(fn, [acc, item]), init), {});
+    g.set("len",          (x) => Array.isArray(x) ? x.length : (typeof x === "string" ? x.length : Object.keys(x).length), {});
+    g.set("range",        (a,b) => { const start = b===undefined?0:a; const end = b===undefined?a:b; const r=[]; for(let i=start;i<end;i++) r.push(i); return r; }, {});
+    g.set("str",          (x) => String(x), {});
+    g.set("num",          (x) => Number(x), {});
+    g.set("bool",         (x) => Boolean(x), {});
+    // razor.*
+    g.set("razor.arm",    (target) => ({ armed:true, target }), {});
+    g.set("razor.test",   (x) => !!(x && typeof x === "object" && x.armed === true), {});
+    g.set("razor.cut",    (target, reason) => {
+      if (reason === undefined) throw new Error("razor.cut: 'reason' is required (charter rule #3)");
+      return { cut:true, target, reason };
+    }, {});
+    // ritual.*
+    g.set("ritual.boot",  (name) => ({ name, started_at: I.now().toISOString() }), {});
+    g.set("ritual.seal",  (r, proof) => {
+      if (proof === undefined) throw new Error("ritual.seal: 'proof' is required");
+      return { ...r, sealed:true, proof, ended_at: I.now().toISOString() };
+    }, {});
+    // lore.*
+    g.set("lore.fork",    (faction) => ({ faction, branch: `${faction}/main` }), {});
+    // crew.*
+    g.set("crew.call",    (name) => `crew member ${name} is on standby`, {});
+    g.set("crew.combo",   (members) => members.join(" + ") + " = COMBO", {});
+    // glyph.*
+    g.set("glyph.draw",   (shape, color="cyan") => { I.glyphs.push({ shape, color }); I.printRaw(`{"glyph":"${shape}","color":"${color}"}`); return { shape, color }; }, {});
+    return g;
+  }
+  repr(x){
+    if (x === null || x === undefined) return "nil";
+    if (typeof x === "string") return x;
+    if (typeof x === "number" || typeof x === "boolean") return String(x);
+    if (Array.isArray(x)) return "[" + x.map(v => this.repr(v)).join(", ") + "]";
+    if (typeof x === "function") return "<spell>";
+    if (typeof x === "object") return JSON.stringify(x);
+    return String(x);
+  }
+
+  callFn(fn, args){
+    if (typeof fn === "function") return fn(...args);
+    if (fn && fn.__spell){
+      const childEnv = new Env(fn.env);
+      fn.params.forEach((p,i) => childEnv.set(p, args[i]));
+      try {
+        for (const stmt of fn.body){ this.exec(stmt, childEnv); }
+        return null;
+      } catch (e) {
+        if (e instanceof CutSignal) return e.value;
+        throw e;
+      }
+    }
+    throw new Error("not callable");
+  }
+
+  run(src){
+    const tokens = tokenize(src);
+    const ast = parse(tokens);
+    for (const stmt of ast.body){
+      this.exec(stmt, this.env);
+    }
+  }
+
+  exec(node, env){
+    switch (node.type){
+      case "Program": for (const s of node.body) this.exec(s, env); return null;
+      case "Seal": { const v = this.eval(node.value, env); env.set(node.name, v, { seal:true }); return v; }
+      case "Assign": { const v = this.eval(node.value, env); env.set(node.name, v); return v; }
+      case "Cut": { throw new CutSignal(this.eval(node.value, env)); }
+      case "ExprStmt": return this.eval(node.expr, env);
+      case "Spell": {
+        const spell = { __spell:true, name:node.name, params:node.params, body:node.body, env, cooldown:node.cooldown ? this.eval(node.cooldown, env) : null };
+        if (node.name) env.set(node.name, spell);
+        return spell;
+      }
+      default: return this.eval(node, env);
+    }
+  }
+  eval(node, env){
+    switch (node.type){
+      case "Num": return node.value;
+      case "Str": return node.value;
+      case "Bool": return node.value;
+      case "Nil": return null;
+      case "Sym": return node.value;
+      case "Ident": return env.get(node.name);
+      case "List": return node.items.map(it => this.eval(it, env));
+      case "Dict": { const o = {}; for (const [k,v] of node.pairs) o[k] = this.eval(v, env); return o; }
+      case "Index": { const t = this.eval(node.target, env); const k = this.eval(node.key, env); return t[k]; }
+      case "Bin": {
+        const a = this.eval(node.left, env);
+        const b = this.eval(node.right, env);
+        switch (node.op){
+          case "+": return (typeof a === "string" || typeof b === "string") ? String(a)+String(b) : a + b;
+          case "-": return a - b; case "*": return a * b; case "/": return a / b; case "%": return a % b;
+          case "<": return a < b; case ">": return a > b; case "<=": return a <= b; case ">=": return a >= b;
+          case "==": return a === b; case "!=": return a !== b;
+        }
+      }
+      case "Unary": { const v = this.eval(node.expr, env); return node.op === "-" ? -v : !v; }
+      case "If": {
+        const cond = this.eval(node.cond, env);
+        if (cond){ const inner = new Env(env); for (const s of node.thenBody) this.exec(s, inner); return null; }
+        else if (node.elseBody){ const inner = new Env(env); for (const s of node.elseBody) this.exec(s, inner); return null; }
+        return null;
+      }
+      case "Call": {
+        const callee = this.eval(node.callee, env);
+        // cooldown
+        if (callee && callee.__spell && callee.cooldown != null){
+          const key = "spell:" + (callee.name || "anon");
+          const now = Date.now();
+          if (this.cooldowns[key] && now < this.cooldowns[key]){
+            const remaining = Math.ceil((this.cooldowns[key] - now)/1000);
+            this.printRaw(`[[warn]]// cooldown · ${callee.name||"anon"} (${remaining}s remaining)`);
+            return null;
+          }
+          this.cooldowns[key] = now + callee.cooldown * 1000;
+        }
+        const args = node.args.map(a => this.eval(a, env));
+        return this.callFn(callee, args);
+      }
+      case "Spell": return this.exec(node, env);
+    }
+    throw new Error("eval: unknown node " + node.type);
+  }
+}
+
+// ---------- Grimoire samples ----------
+const SAMPLES = {
+hello: `# // 01 · hello
+summon greeting = "noise is external. action is kernel."
+greeting |> core.observe
+core.observe(2 + 3 * 4)
+core.observe(["white","tiger","baihu"])
+`,
+spells: `# // 02 · spells + pipe
+spell salute(name) {
+  core.observe("// salut " + name)
+  cut name
+}
+
+spell tag(name) {
+  cut "&" + name
+}
+
+"shiro" |> salute |> tag |> core.observe
+core.map(["veil","yaki","roam"], salute)
+`,
+charter: `# // 03 · score charter v2
+seal XP = {
+  "pr_small": 10, "pr_medium": 20, "pr_large": 35,
+  "review": 5, "triage": 3, "bug_crit": 50,
+  "docs": 12, "translation": 15, "amendment": 25
+}
+
+seal RANKS = [
+  { "ja":"見習い",  "label":"Aspirant",    "min": 0 },
+  { "ja":"弟子",    "label":"Acolyte",     "min": 20 },
+  { "ja":"鍛冶",    "label":"Forger",      "min": 60 },
+  { "ja":"断ち手",  "label":"Cutter",      "min": 120 },
+  { "ja":"操者",    "label":"Operator",    "min": 240 },
+  { "ja":"番人",    "label":"Sentinel",    "min": 400 },
+  { "ja":"築師",    "label":"Architect",   "min": 600 },
+  { "ja":"白虎",    "label":"White Tiger", "min": 900 }
+]
+
+spell score(op) {
+  ritual.boot("score") |> core.observe
+  keys = ["pr_small","pr_medium","pr_large","review","triage","docs"]
+  total = core.fold(keys, 0, spell(acc, k) { cut acc + (op[k] * XP[k]) })
+  cut total
+}
+
+$janus = { "pr_small": 7, "pr_medium": 3, "pr_large": 1, "review": 8, "triage": 4, "docs": 2 }
+$xp = $janus |> score
+core.observe("// xp net = " + str($xp))
+`,
+ritual: `# // 04 · ritual flow
+$r = ritual.boot("hackathon-paris")
+core.observe($r)
+
+glyph.draw("baihu", "cyan")
+glyph.draw("tiger-eye", "white")
+
+$sealed = ritual.seal($r, "PR #42 merged with 3 cutter approvals")
+core.observe($sealed)
+`,
+crew: `# // 05 · danger crew combo
+seal CREW = ["veil","shiro","zero_k","roam","mnemo","yaki"]
+
+CREW |> core.map(spell(m) { cut crew.call(m) }) |> core.observe
+
+$combo = crew.combo(CREW)
+core.observe($combo)
+
+glyph.draw("baihu","cyan")
+glyph.draw("circle","white")
+glyph.draw("cross","red")
+glyph.draw("tiger-eye","cyan")
+`,
+antifarming: `# // 06 · spike detector (style fonctionnel)
+seal THRESHOLD = 3
+
+# liste de PR : hour bucket de mergé + auteur
+$prs = [
+  {"hour": 14, "author":"janus"},
+  {"hour": 14, "author":"janus"},
+  {"hour": 14, "author":"janus"},
+  {"hour": 14, "author":"janus"},
+  {"hour": 15, "author":"janus"},
+  {"hour": 9,  "author":"inkbearer"}
+]
+
+spell keyOf(pr) {
+  cut str(pr["hour"]) + ":" + pr["author"]
+}
+
+spell countMatching(prs, k) {
+  cut len(core.discern(prs, spell(p) { cut keyOf(p) == k }))
+}
+
+spell flagSpikes(prs) {
+  cut core.discern(prs, spell(pr) { cut countMatching(prs, keyOf(pr)) > THRESHOLD })
+}
+
+$flags = $prs |> flagSpikes
+core.observe("// spike flagged:")
+core.observe($flags)
+
+if len($flags) > 0 then {
+  razor.cut("burst.farm", "spike: more than 3 PR merged in same hour") |> core.observe
+  glyph.draw("cross", "red")
+}
+`,
+grimoire: `# // 07 · grimoire · boss
+seal CREW = ["veil","shiro","zero_k","roam","mnemo","yaki"]
+seal MIN_RANK = 120  # Cutter
+
+spell rank_of(xp) {
+  if xp >= 900 then { cut "白虎 White Tiger" }
+  else { if xp >= 600 then { cut "築師 Architect" }
+  else { if xp >= 400 then { cut "番人 Sentinel" }
+  else { if xp >= 240 then { cut "操者 Operator" }
+  else { if xp >= 120 then { cut "断ち手 Cutter" }
+  else { if xp >= 60 then  { cut "鍛冶 Forger" }
+  else { if xp >= 20 then  { cut "弟子 Acolyte" }
+  else { cut "見習い Aspirant" } } } } } } }
+}
+
+spell color_for(xp) {
+  if xp >= MIN_RANK then { cut "cyan" }
+  else { cut "white" }
+}
+
+spell briefing(member, xp) {
+  ritual.boot("brief:" + member) |> core.observe
+  $rk = rank_of(xp)
+  core.observe("// " + member + " · " + $rk + " · " + str(xp) + "xp")
+  glyph.draw("baihu", color_for(xp))
+  cut { "member": member, "rank": $rk, "xp": xp, "armed": xp >= MIN_RANK }
+}
+
+$crew_xp = [
+  ["veil", 320], ["shiro", 480], ["zero_k", 240],
+  ["roam", 90], ["mnemo", 610], ["yaki", 905]
+]
+
+$brief = core.map($crew_xp, spell(pair) { cut briefing(pair[0], pair[1]) })
+
+$armed = core.discern($brief, spell(b) { cut b["armed"] })
+core.observe("// armed members:")
+core.observe(core.map($armed, spell(b) { cut b["member"] }))
+
+razor.cut("noise.commit", "low-signal · <5 lignes · pas de rationale") |> core.observe
+
+ritual.seal({"name":"grimoire-boss"}, "6 briefings emitted, 4 armed, 1 cut.") |> core.observe
+`
+};
+
+// ---------- Glyph rendering ----------
+function renderGlyph(shape, color){
+  const c = { cyan:"#5fb3c5", white:"#e7ecef", red:"#c95a6a", gold:"#c98a3a" }[color] || "#5fb3c5";
+  const s = 36;
+  let inner = "";
+  if (shape === "baihu"){
+    inner = `<rect x="2" y="2" width="${s-4}" height="${s-4}" fill="none" stroke="${c}" stroke-width="1"/>
+             <path d="M9 ${s-6} L${s/2} 8 L${s-9} ${s-6} M14 24 L${s-14} 24" fill="none" stroke="#e7ecef" stroke-width="1.6"/>
+             <circle cx="${s/2}" cy="${s/2}" r="1.5" fill="${c}"/>`;
+  } else if (shape === "circle"){
+    inner = `<circle cx="${s/2}" cy="${s/2}" r="${s/2-3}" fill="none" stroke="${c}" stroke-width="1.5"/>`;
+  } else if (shape === "square"){
+    inner = `<rect x="4" y="4" width="${s-8}" height="${s-8}" fill="none" stroke="${c}" stroke-width="1.5"/>`;
+  } else if (shape === "cross"){
+    inner = `<line x1="6" y1="6" x2="${s-6}" y2="${s-6}" stroke="${c}" stroke-width="1.6"/>
+             <line x1="${s-6}" y1="6" x2="6" y2="${s-6}" stroke="${c}" stroke-width="1.6"/>`;
+  } else if (shape === "tiger-eye"){
+    inner = `<ellipse cx="${s/2}" cy="${s/2}" rx="${s/2-3}" ry="${s/4}" fill="none" stroke="${c}" stroke-width="1.5"/>
+             <circle cx="${s/2}" cy="${s/2}" r="2" fill="${c}"/>`;
+  } else {
+    inner = `<text x="${s/2}" y="${s/2+4}" text-anchor="middle" fill="${c}" font-family="JetBrains Mono" font-size="14">?</text>`;
+  }
+  return `<svg viewBox="0 0 ${s} ${s}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+}
+
+// ---------- UI wiring ----------
+const $ = (s) => document.querySelector(s);
+const editor = $("#editor");
+const out = $("#out");
+const glyphsEl = $("#glyphs");
+const status = $("#status");
+
+function setSample(key){
+  editor.value = SAMPLES[key] || SAMPLES.hello;
+  updateCharCount();
+}
+
+function updateCharCount(){ $("#char-count").textContent = `${editor.value.length} char`; }
+
+function paint(text){
+  // Translate [[cls]]content markers to spans
+  out.innerHTML = "";
+  text.split("\n").forEach((line) => {
+    const m = line.match(/^\[\[(ok|err|warn|dim|cy)\]\](.*)$/);
+    const span = document.createElement("span");
+    if (m){ span.className = m[1]; span.textContent = m[2]; }
+    else { span.textContent = line; }
+    out.appendChild(span);
+    out.appendChild(document.createTextNode("\n"));
+  });
+}
+
+function renderGlyphs(list){
+  glyphsEl.innerHTML = "";
+  $("#glyph-count").textContent = String(list.length);
+  list.forEach(({shape, color}) => {
+    const card = document.createElement("div");
+    card.className = "glyph-card";
+    card.innerHTML = renderGlyph(shape, color) + `<div class="lbl">${shape}</div>`;
+    glyphsEl.appendChild(card);
+  });
+  if (list.length === 0){
+    glyphsEl.innerHTML = `<span class="mono" style="color:var(--ink-faint);font-size:11px;letter-spacing:.14em">// aucun glyphe émis · glyph.draw(...) pour les invoquer</span>`;
+  }
+}
+
+function run(){
+  const interp = new Interp();
+  status.textContent = "running…";
+  out.innerHTML = "";
+  try {
+    interp.run(editor.value);
+    status.textContent = "ok";
+    status.style.color = "var(--ok)";
+  } catch (e) {
+    interp.printRaw(`[[err]]// razor.cut(${e.message})`);
+    status.textContent = "razor.cut";
+    status.style.color = "var(--err)";
+  }
+  paint(interp.out);
+  renderGlyphs(interp.glyphs);
+}
+
+// keyboard
+editor.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); run(); }
+  if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")){ e.preventDefault(); out.innerHTML = ""; status.textContent="idle"; status.style.color=""; renderGlyphs([]); }
+  // tab inserts 2 spaces
+  if (e.key === "Tab"){
+    e.preventDefault();
+    const s = editor.selectionStart, en = editor.selectionEnd;
+    editor.value = editor.value.slice(0,s) + "  " + editor.value.slice(en);
+    editor.selectionStart = editor.selectionEnd = s+2;
+    updateCharCount();
+  }
+});
+editor.addEventListener("input", updateCharCount);
+
+$("#btn-run").addEventListener("click", run);
+$("#btn-clear").addEventListener("click", () => { out.innerHTML = ""; status.textContent = "idle"; status.style.color=""; renderGlyphs([]); });
+$("#grimoire-pick").addEventListener("change", (e) => setSample(e.target.value));
+$("#btn-share").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(editor.value); status.textContent = "copied"; status.style.color = "var(--cyan)"; setTimeout(()=>{status.textContent="idle";status.style.color="";}, 1200); }
+  catch(e){ status.textContent = "copy failed"; status.style.color = "var(--err)"; }
+});
+
+// boot
+setSample("hello");
+renderGlyphs([]);
+run();
+</script>
+</body>
+</html>

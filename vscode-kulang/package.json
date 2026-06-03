@@ -1,0 +1,36 @@
+{
+  "name": "kulang",
+  "displayName": "KULANG",
+  "description": "Syntax highlighting for KULANG -- the magical language of RAZOR KU.",
+  "version": "0.1.0",
+  "publisher": "razor-ku",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": ["kulang", "razor-ku", "dsl", "ritual"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/janus893/OhMyG0D"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "kulang",
+        "aliases": ["KULANG", "kulang"],
+        "extensions": [".ku"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "kulang",
+        "scopeName": "source.kulang",
+        "path": "./syntaxes/kulang.tmLanguage.json"
+      }
+    ]
+  }
+}

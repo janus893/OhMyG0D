@@ -1,5 +1,10 @@
 # KÛLANG
 
+[![CI](https://github.com/janus893/OhMyG0D/actions/workflows/kulang.yml/badge.svg)](https://github.com/janus893/OhMyG0D/actions/workflows/kulang.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-cyan.svg)](./LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-steel.svg)](https://www.python.org/)
+[![REPL](https://img.shields.io/badge/REPL-live-cyan)](https://janus893.github.io/OhMyG0D/)
+
 > Le langage magique de RAZOR KÛ.
 > Forgé par un alchimiste-ninja-hacker-touriste et sa Danger Crew.
 
@@ -7,6 +12,10 @@
 Noise is external. Action is kernel.
 Parlez // Agir+
 ```
+
+**REPL en ligne** : https://janus893.github.io/OhMyG0D/
+**Install Python** : `pip install kulang` (après publication PyPI)
+**Source** : ce repo, layout détaillé plus bas.
 
 ## // qu'est-ce que c'est
 
@@ -45,20 +54,26 @@ onboard("arnaud", 480) |> core.observe
 
 ```
 .
-├── interpreter/           # Python 3.11+ — tokenizer + parser + evaluator
-│   ├── kulang.py          # 1 364 lignes, stdlib only
+├── interpreter/           # Python 3.11+ — tokenizer + parser + evaluator (canonique)
+│   ├── kulang.py          # 1 365 lignes, stdlib only
 │   ├── test_kulang.py     # 53 tests
-│   ├── examples/          # 7 grimoires .ku
+│   ├── examples/          # 9 grimoires .ku
 │   │   └── expected_output/   # sorties déterministes
 │   └── README.md
+├── package/               # Package PyPI : `pip install kulang`
+│   ├── pyproject.toml
+│   └── src/kulang/        # __init__.py + __main__.py + _core.py
 ├── repl/                  # Single-file HTML REPL avec interpréteur JS
-│   └── index.html
-├── spec/                  # Spec formelle
-│   └── SPEC.md
-├── lore/                  # Codex narratif
-│   └── DANGER_CREW.md     # 6 membres + 2 écoles vacantes
+├── docs/                  # Miroir du REPL servi par GitHub Pages
+├── dist-js/               # Runtime JS portable (ESM module)
+│   └── kulang-runtime.js
+├── vscode-kulang/         # Extension VSCode : syntax highlighting .ku
+├── action/                # GitHub Action publique : charter lint
+│   └── action.yml
+├── spec/SPEC.md           # Spec formelle
+├── lore/DANGER_CREW.md    # 8 membres · 8 écoles toutes armées
 ├── KULANG_SYSTEM_PROMPT.md  # Prompt à coller dans un LLM
-└── .github/workflows/kulang.yml  # CI: pytest + validation .ku
+└── .github/workflows/     # CI + release
 ```
 
 ## // utilisation

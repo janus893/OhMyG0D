@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kulang"
+version = "0.1.0"
+description = "KULANG -- the magical language of RAZOR KU. A scripting language where every action is auditable a posteriori."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Arnaud Velten", email = "arnaud.velten@gmail.com" },
+]
+keywords = ["language", "interpreter", "dsl", "razor-ku", "kulang", "audit", "charter"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Interpreters",
+    "Topic :: Software Development :: Compilers",
+]
+dependencies = []
+
+[project.scripts]
+kulang = "kulang._core:main"
+
+[project.urls]
+Homepage = "https://github.com/janus893/OhMyG0D"
+Repository = "https://github.com/janus893/OhMyG0D"
+Issues = "https://github.com/janus893/OhMyG0D/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kulang"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+]
