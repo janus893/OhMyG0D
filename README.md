@@ -6,7 +6,7 @@
 [![REPL](https://img.shields.io/badge/REPL-live-cyan)](https://janus893.github.io/OhMyG0D/)
 
 > Le langage magique de RAZOR KÛ.
-> Forgé par un alchimiste-ninja-hacker-touriste et sa Danger Crew.
+> Forgé par Touriste et sa Danger Crew.
 
 ```
 Noise is external. Action is kernel.
